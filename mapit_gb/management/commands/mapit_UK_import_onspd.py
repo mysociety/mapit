@@ -4,8 +4,6 @@
 import csv
 from django.db import connection, transaction
 from django.core.management.base import LabelCommand
-from mapit.iterables import iterable_to_stream
-
 
 FIELD_CODE = 0
 FIELD_END_DATE = 4
@@ -80,7 +78,6 @@ class Command(LabelCommand):
         reader = filter(lambda row: self.pre_row(row, options), reader)
         reader = map(strip_spaces, reader)
         reader = map(lambda row: f'{row[FIELD_CODE]},{row[FIELD_COORD_LON]},{row[FIELD_COORD_LAT]}\n'.encode(), reader)
-        reader = iterable_to_stream(reader)
 
         with transaction.atomic():
             cursor = connection.cursor()
@@ -89,8 +86,10 @@ class Command(LabelCommand):
                            '(postcode varchar(7), location geometry(Point, 4326), easting int, northing int) '
                            'ON COMMIT DROP')
             self.stdout.write("Copying in data:")
-            cursor.copy_expert('COPY mapit_postcode_new(postcode, easting, northing) '
-                               'FROM STDIN WITH (FORMAT csv)', reader)
+            with cursor.copy('COPY mapit_postcode_new(postcode, easting, northing) '
+                             'FROM STDIN WITH (FORMAT csv)') as copy:
+                for row in reader:
+                    copy.write(row)
             self.stdout.write(f"{cursor.rowcount} rows")
             self.stdout.write("Setting geometry column")
             cursor.execute("UPDATE mapit_postcode_new "
