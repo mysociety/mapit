@@ -20,7 +20,7 @@ urlpatterns = [
     re_path(r'^types%s$' % format_end, areas.types, {}, 'mapit_types'),
 
     re_path(r'^postcode/$', postcodes.form_submitted),
-    re_path(r'^postcode/(?P<postcode>[A-Za-z0-9 +]+)%s$' % format_end, postcodes.postcode, name="mapit-postcode"),
+    re_path(r'^postcode/(?P<postcode>[A-Za-z0-9 +-]+)%s$' % format_end, postcodes.postcode, name="mapit-postcode"),
     re_path(r'^postcode/partial/(?P<postcode>[A-Za-z0-9 ]+)%s$' % format_end,
             postcodes.partial_postcode, name="mapit-postcode-partial"),
 

@@ -305,3 +305,10 @@ class SimpleViewsTest(TestCase):
         self.assertContains(response, 'A large test area')
         self.assertContains(response, 'County council')
         self.assertContains(response, 'Community')
+
+    def test_hyphenated_postcode_error_is_json(self):
+        response = self.client.get('/postcode/F-54110')
+        self.assertEqual(response.status_code, 400)
+        content = get_content(response)
+        self.assertIn('error', content)
+        self.assertIn('F54110', content['error'])
